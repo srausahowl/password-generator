@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Password Generator</title><style>
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:-apple-system,sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.container{background:#1e293b;border-radius:16px;padding:40px;max-width:500px;width:100%}h1{font-size:24px;margin-bottom:24px;text-align:center}
+.output{display:flex;align-items:center;gap:12px;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:16px;margin-bottom:16px}
+.output input{flex:1;background:transparent;border:none;color:#38bdf8;font-size:20px;font-family:monospace;outline:none;letter-spacing:1px}
+.copy-btn{background:#334155;border:none;color:#e2e8f0;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600}.copy-btn:hover{background:#475569}
+.strength-bar{height:6px;background:#334155;border-radius:3px;margin-bottom:8px;overflow:hidden}.strength-fill{height:100%;border-radius:3px;transition:width .3s,background .3s}
+.strength-label{text-align:center;font-size:13px;margin-bottom:24px;font-weight:600}
+.option{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #334155}.option:last-of-type{border-bottom:none;margin-bottom:20px}
+.option label{font-size:14px}.option input[type=checkbox]{width:18px;height:18px;accent-color:#8b5cf6}
+.slider-wrap{padding:16px 0}.slider-wrap label{display:block;font-size:14px;margin-bottom:8px}.slider-wrap .len-val{float:right;color:#38bdf8;font-weight:700}
+input[type=range]{width:100%;accent-color:#8b5cf6;height:6px}
+.gen-btn{width:100%;padding:14px;background:#8b5cf6;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;margin-top:8px}.gen-btn:hover{background:#a78bfa}
+.history{margin-top:24px;border-top:1px solid #334155;padding-top:16px}.history h3{font-size:14px;color:#94a3b8;margin-bottom:8px}
+.history-item{font-family:monospace;font-size:13px;color:#64748b;padding:4px 0;cursor:pointer;word-break:break-all}.history-item:hover{color:#38bdf8}
+</style></head><body><div class="container"><h1>Password Generator</h1>
+<div class="output"><input id="pw" readonly><button class="copy-btn" onclick="copy()">Copy</button></div>
+<div class="strength-bar"><div class="strength-fill" id="str-fill"></div></div><div class="strength-label" id="str-label">-</div>
+<div class="slider-wrap"><label>Length <span class="len-val" id="len-val">16</span></label><input type="range" id="len" min="8" max="64" value="16" oninput="updLen();generate()"></div>
+<div class="option"><label>Uppercase (A-Z)</label><input type="checkbox" id="uc" checked onchange="generate()"></div>
+<div class="option"><label>Lowercase (a-z)</label><input type="checkbox" id="lc" checked onchange="generate()"></div>
+<div class="option"><label>Numbers (0-9)</label><input type="checkbox" id="num" checked onchange="generate()"></div>
+<div class="option"><label>Symbols (!@#$%)</label><input type="checkbox" id="sym" checked onchange="generate()"></div>
+<button class="gen-btn" onclick="generate()">Generate Password</button>
+<div class="history"><h3>History</h3><div id="hist"></div></div></div>
+<script>
+const chars={uc:"ABCDEFGHIJKLMNOPQRSTUVWXYZ",lc:"abcdefghijklmnopqrstuvwxyz",num:"0123456789",sym:"!@#$%^&*()_+-=[]{}|;:,.<>?"};
+let history=[];
+function generate(){const len=+document.getElementById("len").value;let pool="";if(document.getElementById("uc").checked)pool+=chars.uc;if(document.getElementById("lc").checked)pool+=chars.lc;if(document.getElementById("num").checked)pool+=chars.num;if(document.getElementById("sym").checked)pool+=chars.sym;if(!pool){document.getElementById("pw").value="Select an option";return}const arr=new Uint32Array(len);crypto.getRandomValues(arr);let pw="";for(let i=0;i<len;i++)pw+=pool[arr[i]%pool.length];document.getElementById("pw").value=pw;history.unshift(pw);if(history.length>5)history.pop();document.getElementById("hist").innerHTML=history.map(p=>'<div class="history-item" onclick="navigator.clipboard.writeText(this.textContent)">'+p+'</div>').join('');const s=calcStrength(pw);const fill=document.getElementById("str-fill");const label=document.getElementById("str-label");fill.style.width=s.pct+'%';fill.style.background=s.color;label.textContent=s.text;label.style.color=s.color}
+function calcStrength(p){let s=0;if(p.length>=12)s+=25;if(p.length>=20)s+=15;if(/[a-z]/.test(p))s+=15;if(/[A-Z]/.test(p))s+=15;if(/[0-9]/.test(p))s+=15;if(/[^a-zA-Z0-9]/.test(p))s+=15;if(s<=30)return{pct:s,text:'Weak',color:'#ef4444'};if(s<=60)return{pct:s,text:'Fair',color:'#f59e0b'};if(s<=80)return{pct:s,text:'Strong',color:'#22c55e'};return{pct:Math.min(s,100),text:'Very Strong',color:'#38bdf8'}}
+function copy(){navigator.clipboard.writeText(document.getElementById("pw").value)}
+function updLen(){document.getElementById("len-val").textContent=document.getElementById("len").value}
+generate()
+</script></body></html>
