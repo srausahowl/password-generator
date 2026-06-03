@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Generator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Password Generator</h1>
+        <div class="output-box">
+            <input type="text" id="passwordOutput" readonly>
+            <button id="copyBtn" title="Copy">📋</button>
+        </div>
+        <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+        <span class="strength-label" id="strengthLabel">—</span>
+        <div class="options">
+            <div class="option"><label>Length</label><input type="range" id="lengthSlider" min="6" max="64" value="16"><span id="lengthVal">16</span></div>
+            <div class="option"><label>Uppercase (A-Z)</label><input type="checkbox" id="optUpper" checked></div>
+            <div class="option"><label>Lowercase (a-z)</label><input type="checkbox" id="optLower" checked></div>
+            <div class="option"><label>Numbers (0-9)</label><input type="checkbox" id="optNums" checked></div>
+            <div class="option"><label>Symbols (!@#$)</label><input type="checkbox" id="optSymbols" checked></div>
+        </div>
+        <button class="generate-btn" id="generateBtn">Generate Password</button>
+        <div class="history"><h3>History</h3><div id="historyList"></div></div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
